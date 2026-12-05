@@ -51,11 +51,13 @@ jobs:
       - name: News, reviews, stories, essays, Iraqi colloquial
         run: |
           set -e
-          f() { python eval/fetch_corpora.py --source "$1" --n "$2" --out "eval/data/$3.jsonl" ${4:+--purpose $4}; }
+          f() { python eval/fetch_corpora.py --source "$1" --n "$2" --out "eval/data/$3.jsonl" ${4:+--purpose $4} ${5:+--skip $5}; }
           f ar-news 150 human_ar_news
           f ar-reviews-restaurants 75 human_ar_reviews_res
           f ar-reviews-books 75 human_ar_reviews_books
-          f ar-iraqi 160 human_ar_iraqi
+          f ar-iraqi-books 200 human_ar_iraqi_books
+          f ar-iraqi-tweets 100 human_ar_iraqi_tweets
+          f ar-iraqi-iadd 100 human_ar_iraqi_iadd || echo "IADD Iraqi rows unavailable"
           f en-news 150 human_en_news
           f en-story 150 human_en_story
           f en-reviews-yelp 75 human_en_reviews_yelp
@@ -64,7 +66,8 @@ jobs:
           # Frequency corpus: other rows of the same sources (topics never overlap evaluation).
           f ar-news 200 freq_ar_news freq
           f ar-reviews-restaurants 150 freq_ar_reviews freq
-          f ar-iraqi 200 freq_ar_iraqi freq
+          f ar-iraqi-tweets 150 freq_ar_iraqi_tweets freq 100
+          f ar-iraqi-iadd 150 freq_ar_iraqi_iadd freq 100 || true
           f en-news 150 freq_en_news freq
           f en-reviews-yelp 150 freq_en_reviews freq
           f en-story 150 freq_en_story freq
