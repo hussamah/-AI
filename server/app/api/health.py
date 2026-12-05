@@ -20,5 +20,8 @@ def ready() -> JSONResponse:
             return JSONResponse({"status": "ok", "database": "memory"})
         repo._q("select 1", fetch="one")
         return JSONResponse({"status": "ok", "database": "postgres"})
-    except Exception:
-        return JSONResponse({"status": "error", "database": "unreachable"}, status_code=503)
+    except Exception as exc:  # only the error class is reported, never its message
+        return JSONResponse(
+            {"status": "error", "database": "unreachable", "error": type(exc).__name__},
+            status_code=503,
+        )
