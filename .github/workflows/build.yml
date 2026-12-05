@@ -28,7 +28,7 @@ env:
   DART_DEFINES: >-
     --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL || 'https://jmfcmiteecoczrwthkui.supabase.co' }}
     --dart-define=SUPABASE_ANON_KEY=${{ vars.SUPABASE_ANON_KEY || 'sb_publishable_-tZVoxOiA8nPW_FG49bBBg_XdHrROoL' }}
-    --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
+    --dart-define=API_BASE_URL=${{ vars.API_BASE_URL || 'https://detector-api-iota.vercel.app' }}
     --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN_APP }}
 
 jobs:
