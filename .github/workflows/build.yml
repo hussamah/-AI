@@ -1,0 +1,129 @@
+name: Build apps
+
+# Builds installable files for Android, Windows, macOS and iOS and publishes them to a
+# "preview" pre-release. Backend settings come from repository variables/secrets; without
+# them the app runs in demo mode. Store signing is not configured yet, so:
+#   Android APK: signed with the debug key (installable, not for Play upload)
+#   Windows: unsigned zip; macOS: unsigned .app zip; iOS: unsigned build (needs signing to install)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**", "main"]
+    paths:
+      - "app/**"
+      - ".github/workflows/build.yml"
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Supabase URL and publishable key are public by design (Row Level Security protects the
+# data); repository variables override these defaults. API_BASE_URL is the Render service.
+env:
+  FLUTTER_VERSION: "3.50.2"
+  DART_DEFINES: >-
+    --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL || 'https://jmfcmiteecoczrwthkui.supabase.co' }}
+    --dart-define=SUPABASE_ANON_KEY=${{ vars.SUPABASE_ANON_KEY || 'sb_publishable_-tZVoxOiA8nPW_FG49bBBg_XdHrROoL' }}
+    --dart-define=API_BASE_URL=${{ vars.API_BASE_URL || 'https://detector-api-iota.vercel.app' }}
+    --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN_APP }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: "${{ env.FLUTTER_VERSION }}", cache: true }
+      - run: flutter pub get
+      - run: flutter build apk --release $DART_DEFINES
+      - run: cp build/app/outputs/flutter-apk/app-release.apk ../detector-android.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: detector-android, path: detector-android.apk }
+
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: "${{ env.FLUTTER_VERSION }}", cache: true }
+      - run: flutter pub get
+      - shell: bash
+        run: flutter build windows --release $DART_DEFINES
+      - shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath ../detector-windows.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: detector-windows, path: detector-windows.zip }
+
+  macos:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: "${{ env.FLUTTER_VERSION }}", cache: true }
+      - run: flutter pub get
+      - run: flutter build macos --release $DART_DEFINES
+      - run: cd build/macos/Build/Products/Release && ditto -c -k --keepParent *.app ../../../../../../detector-macos.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: detector-macos, path: detector-macos.zip }
+
+  ios:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: "${{ env.FLUTTER_VERSION }}", cache: true }
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign $DART_DEFINES
+      - run: |
+          mkdir -p Payload && cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr ../detector-ios-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: detector-ios-unsigned, path: detector-ios-unsigned.ipa }
+
+  screenshots:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: "${{ env.FLUTTER_VERSION }}", cache: true }
+      - run: flutter pub get
+      - run: flutter test --tags screenshots --update-goldens
+      - uses: actions/upload-artifact@v4
+        with: { name: screenshots, path: app/test/goldens/ }
+
+  publish:
+    needs: [android, windows, macos, ios]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: detector-*, merge-multiple: true, path: dist }
+      - run: ls -la dist
+      # Replace the files of the existing "preview" pre-release (upload with --clobber).
+      # Editing the release itself is refused for the workflow token, so the commit is
+      # recorded in BUILD_INFO.txt instead of the release notes.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          printf 'Preview build from %s at %s\nWithout backend settings the app is a demo build: no real sign-in and no analysis.\n' \
+            "${{ github.ref_name }}" "${{ github.sha }}" > dist/BUILD_INFO.txt
+          if gh release view preview >/dev/null 2>&1; then
+            gh release upload preview dist/* --clobber
+          else
+            gh release create preview dist/* --prerelease --title "Preview build" \
+              --notes "Automated preview builds. See BUILD_INFO.txt for the commit."
+          fi

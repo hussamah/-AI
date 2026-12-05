@@ -1,0 +1,20 @@
+title = "Detector secret scan"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-service-role-jwt"
+description = "Supabase JWT (service-role or anon) committed to the repo"
+regex = '''eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}'''
+
+# Fake values used by tests, and the Supabase publishable key (public by design, shipped in
+# every client). Allowlisted by exact value, not by path.
+[allowlist]
+description = "Known fake test fixtures and public client keys"
+regexes = [
+  '''tZVoxOiA8nPW_FG49bBBg_XdHrROoL''',
+  '''my-private-phrase-7f3a''',
+  '''wrong-secret-0123456789abcdef''',
+  '''test-secret-not-real-0123456789abcdef''',
+]

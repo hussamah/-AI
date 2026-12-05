@@ -1,0 +1,97 @@
+{
+ "version": "stats-v1",
+ "languages": {
+  "ar": {
+   "mean": {
+    "sent_len_mean": 23.086173,
+    "sent_len_cv": 0.475569,
+    "mattr": 0.882925,
+    "hapax_ratio": 0.676418,
+    "word_len_mean": 4.761639,
+    "repeat_trigram_ratio": 0.028624,
+    "punct_per_word": 0.143441,
+    "function_word_ratio": 0.138534,
+    "marker_density": 0.118168,
+    "surprisal_mean": 4.223502,
+    "surprisal_std": 1.402167,
+    "surprisal_sentence_cv": 0.082079
+   },
+   "scale": {
+    "sent_len_mean": 19.742748,
+    "sent_len_cv": 0.259657,
+    "mattr": 0.062743,
+    "hapax_ratio": 0.126077,
+    "word_len_mean": 0.513397,
+    "repeat_trigram_ratio": 0.065799,
+    "punct_per_word": 0.065309,
+    "function_word_ratio": 0.047115,
+    "marker_density": 0.346786,
+    "surprisal_mean": 0.304626,
+    "surprisal_std": 0.115389,
+    "surprisal_sentence_cv": 0.040101
+   },
+   "coef": {
+    "sent_len_mean": -3.282484,
+    "sent_len_cv": -0.934075,
+    "mattr": -0.930186,
+    "hapax_ratio": 1.754157,
+    "word_len_mean": 1.408331,
+    "repeat_trigram_ratio": 1.095446,
+    "punct_per_word": 0.395015,
+    "function_word_ratio": 1.435256,
+    "marker_density": 0.660246,
+    "surprisal_mean": -0.005253,
+    "surprisal_std": -0.068673,
+    "surprisal_sentence_cv": -0.154936
+   },
+   "intercept": -0.531378,
+   "n_train": 967
+  },
+  "en": {
+   "mean": {
+    "sent_len_mean": 18.646292,
+    "sent_len_cv": 0.478023,
+    "mattr": 0.817344,
+    "hapax_ratio": 0.464657,
+    "word_len_mean": 4.937454,
+    "repeat_trigram_ratio": 0.04313,
+    "punct_per_word": 0.162773,
+    "function_word_ratio": 0.334623,
+    "marker_density": 0.158038,
+    "surprisal_mean": 3.456121,
+    "surprisal_std": 1.447437,
+    "surprisal_sentence_cv": 0.10314
+   },
+   "scale": {
+    "sent_len_mean": 5.74863,
+    "sent_len_cv": 0.221593,
+    "mattr": 0.044387,
+    "hapax_ratio": 0.095296,
+    "word_len_mean": 0.548622,
+    "repeat_trigram_ratio": 0.054555,
+    "punct_per_word": 0.054273,
+    "function_word_ratio": 0.048258,
+    "marker_density": 0.34112,
+    "surprisal_mean": 0.212034,
+    "surprisal_std": 0.148837,
+    "surprisal_sentence_cv": 0.047529
+   },
+   "coef": {
+    "sent_len_mean": -0.601746,
+    "sent_len_cv": -1.110568,
+    "mattr": 0.045248,
+    "hapax_ratio": 0.858187,
+    "word_len_mean": 1.607756,
+    "repeat_trigram_ratio": 0.047262,
+    "punct_per_word": 0.483552,
+    "function_word_ratio": 0.89317,
+    "marker_density": 1.059385,
+    "surprisal_mean": 0.525652,
+    "surprisal_std": -1.304062,
+    "surprisal_sentence_cv": -0.100326
+   },
+   "intercept": -0.118607,
+   "n_train": 1050
+  }
+ }
+}
