@@ -5,6 +5,11 @@ plugins {
 }
 
 android {
+    // Release lint crashes inside a plugin's lint run (NoSuchMethodError in lint's
+    // Java parser); lint still runs in debug. Revisit when plugins update.
+    lint {
+        checkReleaseBuilds = false
+    }
     namespace = "app.detector.detector"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
