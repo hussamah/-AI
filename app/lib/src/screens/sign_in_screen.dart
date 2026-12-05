@@ -55,10 +55,15 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(
-                      Icons.document_scanner_outlined,
-                      size: 56,
-                      color: theme.colorScheme.primary,
+                    Center(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Image.asset(
+                          'assets/logo.png',
+                          width: 88,
+                          height: 88,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Text(

@@ -103,6 +103,13 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(DetectorApp(locale: Locale(lang)));
       await tester.pumpAndSettle();
+      // Decode the logo before the screenshot (asset images load asynchronously).
+      await tester.runAsync(() async {
+        for (final e in find.byType(Image).evaluate()) {
+          await precacheImage((e.widget as Image).image, e);
+        }
+      });
+      await tester.pumpAndSettle();
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('goldens/signin_$lang.png'),
