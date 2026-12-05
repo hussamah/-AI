@@ -5,6 +5,7 @@ They must be measured and validated in Phase 1; they are configurable on purpose
 Secrets come only from the environment and are never logged.
 """
 
+import os
 from functools import lru_cache
 
 from pydantic import Field, SecretStr
@@ -38,8 +39,12 @@ class Settings(BaseSettings):
     # Input limits (initial).
     max_file_bytes: int = 25 * 1024 * 1024
     max_words: int = 25_000
-    # Inputs above this word count run as background jobs (initial value).
-    sync_max_words: int = 5_000
+    # Inputs above this word count run as background jobs (initial value). On serverless
+    # hosts (Vercel) work after the response may be frozen, so every input runs inline;
+    # the measured worst case (25,000 words) takes well under a second.
+    sync_max_words: int = 25_000 if os.environ.get("VERCEL") else 5_000
+    # Postgres pool size. Serverless instances each hold their own pool: keep it small.
+    db_pool_max: int = 2 if os.environ.get("VERCEL") else 10
 
     # Data lifecycle. Raw text is deleted after this many days, no exceptions.
     raw_text_retention_days: int = Field(default=15, ge=1, le=15)

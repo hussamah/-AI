@@ -237,11 +237,17 @@ def _history_row(s: Submission, r: dict[str, Any] | None, text_available: bool) 
 class PostgresRepository:
     """Server-side Postgres access (Supabase). Requires psycopg."""
 
-    def __init__(self, dsn: str):
+    def __init__(self, dsn: str, max_size: int = 10):
         from psycopg_pool import ConnectionPool
 
+        # prepare_threshold=None: no server-side prepared statements, which connection
+        # poolers such as Supabase's Supavisor do not support in transaction mode.
         self.pool = ConnectionPool(
-            dsn, min_size=1, max_size=10, open=True, kwargs={"autocommit": True}
+            dsn,
+            min_size=1,
+            max_size=max_size,
+            open=True,
+            kwargs={"autocommit": True, "prepare_threshold": None},
         )
 
     def _q(self, sql: str, params: tuple = (), fetch: str | None = None):
@@ -532,8 +538,9 @@ def get_repo() -> Repository:
     if _repo is None:
         from app.core.config import get_settings
 
-        dsn = get_settings().database_url.get_secret_value()
-        _repo = PostgresRepository(dsn) if dsn else MemoryRepository()
+        settings = get_settings()
+        dsn = settings.database_url.get_secret_value()
+        _repo = PostgresRepository(dsn, settings.db_pool_max) if dsn else MemoryRepository()
     return _repo
 
 
