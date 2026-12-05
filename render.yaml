@@ -14,11 +14,9 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     envVars:
-      - key: DETECTOR_SUPABASE_URL
-        sync: false
+      - key: DETECTOR_SUPABASE_URL  # public project URL (JWTs are checked against its JWKS)
+        value: https://jmfcmiteecoczrwthkui.supabase.co
       - key: DETECTOR_DATABASE_URL
-        sync: false
-      - key: DETECTOR_SUPABASE_JWT_SECRET  # only for projects still on the legacy HS256 secret
         sync: false
       - key: DETECTOR_SENTRY_DSN
         sync: false

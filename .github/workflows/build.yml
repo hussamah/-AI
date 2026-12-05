@@ -21,11 +21,13 @@ concurrency:
 permissions:
   contents: read
 
+# Supabase URL and publishable key are public by design (Row Level Security protects the
+# data); repository variables override these defaults. API_BASE_URL is the Render service.
 env:
   FLUTTER_VERSION: "3.50.2"
   DART_DEFINES: >-
-    --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
-    --dart-define=SUPABASE_ANON_KEY=${{ vars.SUPABASE_ANON_KEY }}
+    --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL || 'https://jmfcmiteecoczrwthkui.supabase.co' }}
+    --dart-define=SUPABASE_ANON_KEY=${{ vars.SUPABASE_ANON_KEY || 'sb_publishable_-tZVoxOiA8nPW_FG49bBBg_XdHrROoL' }}
     --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
     --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN_APP }}
 
