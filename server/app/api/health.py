@@ -22,6 +22,44 @@ def ready() -> JSONResponse:
         return JSONResponse({"status": "ok", "database": "postgres"})
     except Exception as exc:  # only the error class is reported, never its message
         return JSONResponse(
-            {"status": "error", "database": "unreachable", "error": type(exc).__name__},
+            {
+                "status": "error",
+                "database": "unreachable",
+                "error": type(exc).__name__,
+                "cause": _connect_error(),
+            },
             status_code=503,
         )
+
+
+def _connect_error() -> str:
+    """Why a direct connection fails: the error class and SQLSTATE only, no message text."""
+    from app.core.config import get_settings
+    from app.db.repo import integration_dsn
+
+    dsn = get_settings().database_url.get_secret_value() or integration_dsn()
+    try:
+        import psycopg
+
+        with psycopg.connect(dsn, connect_timeout=10, prepare_threshold=None):
+            return "direct connection works"
+    except Exception as exc:
+        state = getattr(exc, "sqlstate", None) or ""
+        kind = type(exc).__name__
+        # libpq reports a few well-known causes in fixed words; name them without echoing text.
+        text = str(exc).lower()
+        hints = [
+            h
+            for h in (
+                "password authentication failed",
+                "tenant or user not found",
+                "timeout",
+                "could not translate host name",
+                "ssl",
+                "connection refused",
+                "network is unreachable",
+                "too many",
+            )
+            if h in text
+        ]
+        return " ".join(filter(None, [kind, state, ",".join(hints)]))
