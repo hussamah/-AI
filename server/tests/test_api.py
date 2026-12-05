@@ -224,3 +224,77 @@ def test_client_cannot_write_entitlement(client, auth):
     for method in ("put", "patch", "post"):
         r = getattr(client, method)("/v1/me/entitlement", json={"trials_used": 0}, headers=auth)
         assert r.status_code == 405
+
+
+# --- Store purchases -----------------------------------------------------------------
+
+
+class FakeVerifier:
+    def __init__(self, active=True, tx="tx-1", fail=None):
+        self.active, self.tx, self.fail = active, tx, fail
+
+    def verify(self, *, product_id, token, extra):
+        from app.services.stores import VerificationError, VerifiedPurchase
+
+        if self.fail:
+            raise VerificationError(self.fail, "nope")
+        return VerifiedPurchase(
+            "google_play", product_id, self.tx, datetime.now(UTC) + timedelta(days=30), self.active
+        )
+
+
+def _with_verifier(client, verifier):
+    from app.api.purchases import get_verifier_factory
+
+    client.app.dependency_overrides[get_verifier_factory] = lambda: lambda store, settings: verifier
+
+
+def test_verified_purchase_grants_subscription(client, auth):
+    _with_verifier(client, FakeVerifier())
+    r = client.post(
+        "/v1/purchases/verify",
+        headers=auth,
+        json={"store": "google_play", "product_id": "detector_monthly", "token": "tok"},
+    )
+    assert r.status_code == 200 and r.json()["subscription_active"] and r.json()["can_scan"]
+    assert scan(client, auth).status_code == 201
+
+
+def test_rejected_purchase_grants_nothing(client, auth):
+    _with_verifier(client, FakeVerifier(fail="invalid_purchase"))
+    r = client.post(
+        "/v1/purchases/verify",
+        headers=auth,
+        json={"store": "google_play", "product_id": "detector_monthly", "token": "forged"},
+    )
+    assert r.status_code == 402
+    assert client.get("/v1/me/entitlement", headers=auth).json()["can_scan"] is False
+
+
+def test_unknown_product_rejected(client, auth):
+    _with_verifier(client, FakeVerifier())
+    r = client.post(
+        "/v1/purchases/verify",
+        headers=auth,
+        json={"store": "google_play", "product_id": "free_forever", "token": "t"},
+    )
+    assert r.status_code == 422
+
+
+def test_receipt_cannot_unlock_two_accounts(client, auth):
+    import uuid
+
+    _with_verifier(client, FakeVerifier(tx="shared"))
+    body = {"store": "google_play", "product_id": "detector_monthly", "token": "t"}
+    assert client.post("/v1/purchases/verify", headers=auth, json=body).status_code == 200
+    other = {"Authorization": f"Bearer {make_token(uuid.uuid4())}"}
+    assert client.post("/v1/purchases/verify", headers=other, json=body).status_code == 409
+
+
+def test_store_not_configured_is_503(client, auth):
+    r = client.post(
+        "/v1/purchases/verify",
+        headers=auth,
+        json={"store": "app_store", "product_id": "detector_monthly", "token": "t"},
+    )
+    assert r.status_code == 503

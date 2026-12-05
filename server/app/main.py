@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.api import health, me, scans
+from app.api import health, me, purchases, scans
 from app.core.observability import init_sentry
 
 
@@ -17,6 +17,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(scans.router)
     app.include_router(me.router)
+    app.include_router(purchases.router)
     return app
 
 

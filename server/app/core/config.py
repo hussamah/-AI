@@ -44,6 +44,19 @@ class Settings(BaseSettings):
     # Data lifecycle. Raw text is deleted after this many days, no exceptions.
     raw_text_retention_days: int = Field(default=15, ge=1, le=15)
 
+    # Store verification (server-only credentials; all optional until configured).
+    store_sandbox: bool = True
+    subscription_product_ids: list[str] = ["detector_monthly", "detector_yearly"]
+    apple_issuer_id: str = ""
+    apple_key_id: str = ""
+    apple_bundle_id: str = "app.detector.detector"
+    apple_private_key: SecretStr = SecretStr("")
+    google_play_package_name: str = "app.detector.detector"
+    google_play_service_account_json: SecretStr = SecretStr("")
+    ms_tenant_id: str = ""
+    ms_client_id: str = ""
+    ms_client_secret: SecretStr = SecretStr("")
+
     # Entitlements (initial).
     trial_count: int = 2
     trial_length_days: int = 3
