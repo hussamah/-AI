@@ -1,0 +1,115 @@
+name: Eval
+
+# Builds the evaluation dataset, trains the engine's statistical model and classifier,
+# evaluates every engine per language and dialect, and commits the models and report.
+# Runs on GitHub's runners because they can reach Wikipedia and Hugging Face.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "eval/*.py"
+      - "eval/requirements.txt"
+      - ".github/workflows/eval.yml"
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  human:
+    name: Fetch human reference text
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests==2.32.5
+      - run: |
+          python eval/fetch_human.py --lang ar --n 420 --out eval/data/human_ar.jsonl
+          python eval/fetch_human.py --lang en --n 420 --out eval/data/human_en.jsonl
+          python eval/fetch_human.py --lang ar --n 800 --min-words 60 --purpose freq --out eval/data/freq_ar.jsonl
+          python eval/fetch_human.py --lang en --n 800 --min-words 60 --purpose freq --out eval/data/freq_en.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: data-human, path: eval/data/*.jsonl, retention-days: 7 }
+
+  generate:
+    name: Generate AI samples (${{ matrix.lang }}-${{ matrix.dialect }} shard ${{ matrix.shard }})
+    needs: human
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lang: ar, dialect: msa, topics: human_ar, shard: 0, shards: 5 }
+          - { lang: ar, dialect: msa, topics: human_ar, shard: 1, shards: 5 }
+          - { lang: ar, dialect: msa, topics: human_ar, shard: 2, shards: 5 }
+          - { lang: ar, dialect: msa, topics: human_ar, shard: 3, shards: 5 }
+          - { lang: ar, dialect: msa, topics: human_ar, shard: 4, shards: 5 }
+          - { lang: en, dialect: none, topics: human_en, shard: 0, shards: 5 }
+          - { lang: en, dialect: none, topics: human_en, shard: 1, shards: 5 }
+          - { lang: en, dialect: none, topics: human_en, shard: 2, shards: 5 }
+          - { lang: en, dialect: none, topics: human_en, shard: 3, shards: 5 }
+          - { lang: en, dialect: none, topics: human_en, shard: 4, shards: 5 }
+          - { lang: ar, dialect: iraqi, topics: human_ar, shard: 0, shards: 2 }
+          - { lang: ar, dialect: iraqi, topics: human_ar, shard: 1, shards: 2 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { name: data-human, path: eval/data }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-qwen2.5-1.5b-instruct
+      - run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.0
+          pip install requests==2.32.5 transformers==4.57.1 accelerate==1.11.0
+      - working-directory: eval
+        run: >
+          python generate_ai.py --topics data/${{ matrix.topics }}.jsonl --lang ${{ matrix.lang }}
+          --dialect ${{ matrix.dialect }} --n 60 --shard ${{ matrix.shard }} --shards ${{ matrix.shards }}
+          --out data/ai_${{ matrix.lang }}_${{ matrix.dialect }}_${{ matrix.shard }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-ai-${{ matrix.lang }}-${{ matrix.dialect }}-${{ matrix.shard }}
+          path: eval/data/ai_*.jsonl
+          retention-days: 7
+
+  train:
+    name: Train and evaluate
+    needs: generate
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: data-*, path: eval/data, merge-multiple: true }
+      - run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.0
+          pip install -e "server[train]" requests==2.32.5 transformers==4.57.1 huggingface_hub
+      - working-directory: eval
+        run: python train_and_eval.py
+      - run: cat eval/reports/phase1.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: eval-report, path: eval/reports/, retention-days: 30 }
+      - name: Commit models and report to the branch
+        if: startsWith(github.ref, 'refs/heads/claude/')
+        run: |
+          git config user.name "detector-eval-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add server/app/engine/models eval/reports
+          git commit -m "eval: update trained models and Phase 1 report" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

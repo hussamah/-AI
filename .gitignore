@@ -32,3 +32,6 @@ eval/data/private/
 .DS_Store
 .idea/
 .vscode/
+
+# Generated eval datasets (artifacts only)
+eval/data/*.jsonl
