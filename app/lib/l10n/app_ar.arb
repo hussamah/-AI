@@ -6,5 +6,157 @@
   "navHistory": "السجل",
   "navSubscription": "الاشتراك",
   "navSettings": "الإعدادات",
-  "comingSoon": "قيد الإنشاء: المرحلة 3"
+  "demoBanner": "وضع تجريبي: النتائج أمثلة وليست تحليلاً حقيقياً.",
+  "signInTitle": "سجّل الدخول للمتابعة",
+  "signInSubtitle": "التسجيل مطلوب لإجراء أي فحص.",
+  "email": "البريد الإلكتروني",
+  "password": "كلمة المرور",
+  "signIn": "تسجيل الدخول",
+  "signUp": "إنشاء حساب",
+  "haveAccount": "لديك حساب؟ سجّل الدخول",
+  "noAccount": "ليس لديك حساب؟ أنشئ حساباً",
+  "continueGoogle": "المتابعة باستخدام Google",
+  "continueApple": "المتابعة باستخدام Apple",
+  "orDivider": "أو",
+  "signOut": "تسجيل الخروج",
+  "checkEmail": "أرسلنا رابط تأكيد إلى بريدك الإلكتروني.",
+  "tabPaste": "لصق نص",
+  "tabUpload": "رفع ملف",
+  "pasteHint": "الصق النص هنا (عربي أو إنجليزي)",
+  "wordCount": "{count} كلمة من {max}",
+  "@wordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "wordLimitWarning": "تجاوز النص حد {max} كلمة. اختصره قبل الفحص.",
+  "@wordLimitWarning": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "wordLimitNear": "اقترب النص من حد {max} كلمة.",
+  "@wordLimitNear": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "scanButton": "افحص النص",
+  "scanning": "جارٍ التحليل…",
+  "queued": "النص طويل، يُحلَّل في الخلفية…",
+  "chooseFile": "اختر ملفاً",
+  "fileFormats": "PDF أو DOCX أو TXT، حتى 25 ميغابايت و25,000 كلمة",
+  "fileTooLarge": "الملف أكبر من 25 ميغابايت.",
+  "selectedFile": "الملف: {name}",
+  "@selectedFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resultTitle": "النتيجة",
+  "scoreCaption": "احتمال أن يكون النص مولَّداً بالذكاء الاصطناعي",
+  "labelLikelyHuman": "يُرجَّح بشري",
+  "labelInconclusive": "غير حاسم",
+  "labelLikelyAi": "يُرجَّح مولَّد",
+  "paraHuman": "بشري",
+  "paraMixed": "مختلط",
+  "paraAi": "مولَّد",
+  "inconclusiveNote": "النتيجة غير حاسمة: المؤشرات متضاربة ولا تسمح بترجيح أي اتجاه.",
+  "contributions": "مساهمة المحركات",
+  "engineClassifier": "المصنّف",
+  "engineStatistics": "الإحصاء",
+  "engineStructure": "البنية",
+  "notAvailable": "غير متاح",
+  "explanation": "التفسير",
+  "paragraphs": "الفقرات",
+  "paragraphN": "الفقرة {n}",
+  "@paragraphN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "exportPdf": "تصدير PDF",
+  "exportDocx": "تصدير DOCX",
+  "disclaimer": "هذه النتيجة تقدير احتمالي وليست دليلاً على أن النص مكتوب بالذكاء الاصطناعي.",
+  "historyEmpty": "لا توجد فحوص بعد.",
+  "historyTextGone": "حُذف النص",
+  "historyNote": "يُحذف النص الأصلي بعد 15 يوماً، وتبقى الدرجة والتاريخ.",
+  "words": "{count} كلمة",
+  "@words": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trialStatus": "التجربة {n} من {total}",
+  "@trialStatus": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "trialRemaining": "متبقٍّ {days} يوم",
+  "@trialRemaining": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "trialNone": "لم تبدأ أي تجربة بعد.",
+  "trialsUsedUp": "استُخدمت التجربتان المجانيتان.",
+  "startTrial": "ابدأ تجربة مجانية (3 أيام)",
+  "subscriptionActive": "الاشتراك فعّال",
+  "subscriptionExpires": "ينتهي في {date}",
+  "@subscriptionExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscribe": "اشترك",
+  "restorePurchases": "استعادة المشتريات",
+  "storeUnavailable": "المتجر غير متاح على هذا الجهاز.",
+  "needEntitlement": "ابدأ تجربة أو اشترك لإجراء الفحص.",
+  "language": "اللغة",
+  "languageSystem": "لغة النظام",
+  "theme": "المظهر",
+  "themeSystem": "حسب النظام",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "privacy": "الخصوصية",
+  "trainingOptOut": "عدم استخدام بياناتي في التدريب",
+  "trainingOptOutHelp": "نحتفظ فقط بخصائص مشتقة مجهولة الهوية، ولا نحتفظ بالنص.",
+  "deleteTexts": "حذف كل نصوصي",
+  "deleteTextsDone": "حُذفت النصوص.",
+  "deleteAccount": "حذف الحساب",
+  "deleteAccountConfirm": "سيُحذف حسابك وكل بياناتك نهائياً. هل أنت متأكد؟",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "privacyPolicy": "سياسة الخصوصية",
+  "terms": "شروط الاستخدام",
+  "pendingLegal": "مسودة بانتظار المراجعة القانونية",
+  "errorGeneric": "حدث خطأ. حاول مرة أخرى.",
+  "errorNetwork": "تعذّر الاتصال بالخادم.",
+  "retry": "إعادة المحاولة",
+  "comingSoon": "قيد الإنشاء"
 }

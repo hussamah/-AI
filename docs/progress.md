@@ -15,8 +15,8 @@ Environment notes:
 - [x] Phase 0: foundation
 - [~] Phase 1: core engine + eval harness (Eval workflow trains models; then write report)
 - [~] Phase 2: API + data lifecycle (code + tests done; Postgres repo tested in CI)
-- [ ] Phase 3: Flutter app
-- [ ] Phase 4: auth, entitlements, purchases
-- [ ] Phase 5: policy + terms drafts
+- [~] Phase 3: Flutter app (all screens, tests, screenshots in docs/screenshots; native builds via build.yml)
+- [~] Phase 4: server entitlements + store verification done; app purchase flow (Android/iOS/macOS); Windows store pending
+- [x] Phase 5: policy + terms drafts (legal/, promise_map.md)
 - [~] Phase 6: server Sentry + scrubbing tests done; app Sentry + release checklist pending
 - [ ] Build artifacts: APK, Windows, macOS, iOS (unsigned) via GitHub Actions

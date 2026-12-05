@@ -1,9 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../screens/history_screen.dart';
+import '../screens/scan_screen.dart';
+import '../screens/settings_screen.dart';
+import '../screens/subscription_screen.dart';
+import '../state/app_state.dart';
 
 /// Responsive shell: bottom navigation on phones (single column),
-/// navigation rail on desktop widths (two-column layout).
+/// navigation rail on desktop widths.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -19,13 +25,33 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final demo = context.read<AppState>().backend.isDemo;
     final destinations = [
       (Icons.document_scanner_outlined, l10n.navScan),
       (Icons.history, l10n.navHistory),
       (Icons.workspace_premium_outlined, l10n.navSubscription),
       (Icons.settings_outlined, l10n.navSettings),
     ];
-    final body = _Placeholder(title: destinations[_index].$2);
+    final pages = [
+      const ScanScreen(),
+      HistoryScreen(key: ValueKey('history-$_index')),
+      const SubscriptionScreen(),
+      const SettingsScreen(),
+    ];
+    final body = Column(
+      children: [
+        if (demo)
+          Container(
+            width: double.infinity,
+            color: Theme.of(context).colorScheme.tertiaryContainer,
+            padding: const EdgeInsets.all(8),
+            child: Text(l10n.demoBanner, textAlign: TextAlign.center),
+          ),
+        Expanded(
+          child: IndexedStack(index: _index, children: pages),
+        ),
+      ],
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -66,32 +92,6 @@ class _HomeShellState extends State<HomeShell> {
           ),
         );
       },
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.title});
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(title, style: textTheme.headlineMedium),
-            const SizedBox(height: 12),
-            Text(l10n.tagline, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            Text(l10n.comingSoon, style: textTheme.labelLarge),
-          ],
-        ),
-      ),
     );
   }
 }

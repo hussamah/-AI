@@ -7,12 +7,24 @@ environment:
   sdk: ^3.14.2
 
 dependencies:
+  crypto: ^3.0.8
+  file_picker: ^13.4.1
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  http: ^1.6.0
+  in_app_purchase: ^3.3.1
   intl: any
   material_ui: ^1.1.0
+  path_provider: ^2.1.6
+  provider: ^6.1.5+1
+  sentry_flutter: ^10.7.0
+  share_plus: ^13.3.1
+  shared_preferences: ^2.5.6
+  sign_in_with_apple: ^8.2.0
+  supabase_flutter: ^2.18.3
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -22,6 +34,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/legal/
   fonts:
     - family: NotoSansArabic
       fonts:
