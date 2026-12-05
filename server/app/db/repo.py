@@ -603,7 +603,7 @@ def get_repo() -> Repository:
         from app.core.config import get_settings
 
         settings = get_settings()
-        dsn = normalize_dsn(settings.database_url.get_secret_value()) or integration_dsn()
+        dsn = integration_dsn() or normalize_dsn(settings.database_url.get_secret_value())
         _repo = PostgresRepository(dsn, settings.db_pool_max) if dsn else MemoryRepository()
     return _repo
 

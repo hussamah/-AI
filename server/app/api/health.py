@@ -38,7 +38,7 @@ def _connect_error() -> str:
     from app.core.config import get_settings
     from app.db.repo import integration_dsn, normalize_dsn
 
-    dsn = normalize_dsn(get_settings().database_url.get_secret_value()) or integration_dsn()
+    dsn = integration_dsn() or normalize_dsn(get_settings().database_url.get_secret_value())
     try:
         import psycopg
 
@@ -71,7 +71,8 @@ def _target() -> str:
     from app.core.config import get_settings
     from app.db.repo import _split_dsn, integration_dsn, normalize_dsn
 
-    explicit = get_settings().database_url.get_secret_value()
-    _, _, host, port, _ = _split_dsn(normalize_dsn(explicit) or integration_dsn())
-    source = "DETECTOR_DATABASE_URL" if explicit else "POSTGRES_URL"
+    integration = integration_dsn()
+    explicit = normalize_dsn(get_settings().database_url.get_secret_value())
+    _, _, host, port, _ = _split_dsn(integration or explicit)
+    source = "POSTGRES_URL" if integration else "DETECTOR_DATABASE_URL"
     return f"{source} {host}:{port}"

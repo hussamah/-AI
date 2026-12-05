@@ -7,7 +7,7 @@ region `fra1`, next to the Supabase project in eu-central-1).
 - URL: https://detector-api-iota.vercel.app (`/health` returns `{"status":"ok"}`).
 - Database settings come from the Supabase integration for Vercel, linked to this project only.
   It sets `POSTGRES_URL` (Supavisor pooler) and `SUPABASE_URL`, among others. The server reads
-  `DETECTOR_DATABASE_URL` first and falls back to `POSTGRES_URL`, dropping parameters libpq does
+  `POSTGRES_URL` first (it holds the current password) and falls back to `DETECTOR_DATABASE_URL`. A direct `db.<ref>.supabase.co` host (IPv6 only) is moved to the IPv4 pooler, and parameters libpq does
   not know (`app.db.repo.integration_dsn`). No secret is stored in the repository.
 - The integration also sets the service-role and secret keys on Vercel. They stay server-side;
   the app build only receives the public URL and publishable key.
