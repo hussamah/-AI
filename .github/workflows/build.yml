@@ -115,12 +115,13 @@ jobs:
           tag_name: preview
           name: Preview build (${{ github.ref_name }})
           prerelease: true
-          target_commitish: ${{ github.sha }}
+          # The tag stays where it is: moving it across commits that change workflow files
+          # needs a permission the workflow token cannot have. The body names the commit.
           body: |
             Automated preview build from `${{ github.ref_name }}` at ${{ github.sha }}.
             - Android: `detector-android.apk` (debug-signed, installable for testing)
             - Windows: `detector-windows.zip` (unsigned)
             - macOS: `detector-macos.zip` (unsigned; right-click > Open)
             - iOS: `detector-ios-unsigned.ipa` (needs signing before install)
-            Without backend settings the app runs in demo mode with sample results.
+            Without backend settings the app is a demo build: no real sign-in and no analysis.
           files: dist/*
