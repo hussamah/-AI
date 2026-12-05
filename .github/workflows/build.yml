@@ -110,18 +110,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: detector-*, merge-multiple: true, path: dist }
       - run: ls -la dist
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: preview
-          name: Preview build (${{ github.ref_name }})
-          prerelease: true
-          # The tag stays where it is: moving it across commits that change workflow files
-          # needs a permission the workflow token cannot have. The body names the commit.
-          body: |
-            Automated preview build from `${{ github.ref_name }}` at ${{ github.sha }}.
-            - Android: `detector-android.apk` (debug-signed, installable for testing)
-            - Windows: `detector-windows.zip` (unsigned)
-            - macOS: `detector-macos.zip` (unsigned; right-click > Open)
-            - iOS: `detector-ios-unsigned.ipa` (needs signing before install)
-            Without backend settings the app is a demo build: no real sign-in and no analysis.
-          files: dist/*
+      # Replace the files of the existing "preview" pre-release (upload with --clobber).
+      # Editing the release itself is refused for the workflow token, so the commit is
+      # recorded in BUILD_INFO.txt instead of the release notes.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          printf 'Preview build from %s at %s\nWithout backend settings the app is a demo build: no real sign-in and no analysis.\n' \
+            "${{ github.ref_name }}" "${{ github.sha }}" > dist/BUILD_INFO.txt
+          if gh release view preview >/dev/null 2>&1; then
+            gh release upload preview dist/* --clobber
+          else
+            gh release create preview dist/* --prerelease --title "Preview build" \
+              --notes "Automated preview builds. See BUILD_INFO.txt for the commit."
+          fi
