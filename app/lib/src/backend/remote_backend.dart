@@ -15,7 +15,15 @@ import 'backend.dart';
 
 /// Talks to Supabase Auth for sign-in and to the Detector API for everything else.
 class RemoteBackend implements Backend {
-  RemoteBackend({http.Client? client}) : _http = client ?? http.Client();
+  RemoteBackend({http.Client? client}) : _http = client ?? http.Client() {
+    // Free hosting tiers sleep when idle: wake the API while the user signs in.
+    unawaited(
+      _http
+          .get(Uri.parse('${AppConfig.apiBaseUrl}/health'))
+          .timeout(const Duration(seconds: 90))
+          .then((_) {}, onError: (_) {}),
+    );
+  }
 
   final http.Client _http;
   static const _redirect = 'app.detector.detector://login-callback';

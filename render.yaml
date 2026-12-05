@@ -1,0 +1,24 @@
+# Render Blueprint for the Detector API (preview/testing environment).
+# Secrets are entered in the Render dashboard at deploy time (sync: false) and never
+# live in this repository.
+services:
+  - type: web
+    name: detector-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: claude/project-thread-8f1ged
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DETECTOR_SUPABASE_URL
+        sync: false
+      - key: DETECTOR_DATABASE_URL
+        sync: false
+      - key: DETECTOR_SENTRY_DSN
+        sync: false
+      - key: DETECTOR_STORE_SANDBOX
+        value: "true"
