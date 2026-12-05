@@ -37,3 +37,12 @@ def test_integration_dsn_uses_default_pooler():
     out = integration_dsn(env)
     assert "@aws-0-eu-central-1.pooler.supabase.com:6543/" in out
     assert out.startswith("postgresql://postgres.abc:pw@")
+
+
+def test_integration_dsn_password_with_brackets():
+    env = {"POSTGRES_URL": "postgres://postgres:a[b]c@d@db.abc.supabase.co:5432/postgres?supa=x"}
+    out = integration_dsn(env)
+    assert out == (
+        "postgres://postgres.abc:a%5Bb%5Dc%40d@aws-0-eu-central-1.pooler.supabase.com:6543/postgres"
+        "?sslmode=require"
+    )

@@ -538,41 +538,57 @@ _repo: Repository | None = None
 DEFAULT_POOLER_HOST = "aws-0-eu-central-1.pooler.supabase.com"
 
 
+def _split_dsn(dsn: str) -> tuple[str, str, str, str, str]:
+    """Split a postgres URL into (scheme, credentials, host, port, rest) by hand.
+
+    urllib cannot be used: a password with characters such as ``[`` makes it reject
+    the URL. The credentials are returned untouched.
+    """
+    scheme, _, tail = dsn.partition("://")
+    creds, _, after = tail.rpartition("@")
+    hostport, slash, rest = after.partition("/")
+    host, _, port = hostport.partition(":")
+    return scheme, creds, host, port, slash + rest
+
+
 def integration_dsn(environ: dict[str, str] | None = None) -> str:
     """Connection string set by the Supabase integration for Vercel, if present.
 
     The integration's POSTGRES_URL can point at the direct database host
     (``db.<ref>.supabase.co``), which only has an IPv6 address; Vercel functions have no
-    IPv6, so the connection is moved to the Supavisor pooler (POSTGRES_POOLER_HOST,
-    transaction mode, user ``postgres.<ref>``). Parameters libpq does not know (such as
-    ``supa=``) are dropped. The value is never logged.
+    IPv6, so the connection is moved to the Supavisor pooler (transaction mode, user
+    ``postgres.<ref>``). Parameters libpq does not know (such as ``supa=``) are dropped.
+    The value is never logged.
     """
-    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+    from urllib.parse import parse_qsl, quote, unquote, urlencode
 
     env = os.environ if environ is None else environ
     raw = env.get("POSTGRES_URL", "")
     if not raw:
         return ""
-    parts = urlsplit(raw)
+    scheme, creds, host, port, rest = _split_dsn(raw)
+    path, _, query_str = rest.partition("?")
     keep = {"sslmode", "connect_timeout", "application_name", "options", "target_session_attrs"}
-    query = [(k, v) for k, v in parse_qsl(parts.query) if k in keep]
-    netloc = parts.netloc
-    host = parts.hostname or ""
-    pooler = (
-        env.get("POSTGRES_POOLER_HOST", "").split("://")[-1].split("/")[0].split(":")[0]
-        or env.get("DETECTOR_DB_POOLER_HOST", "")
-        or DEFAULT_POOLER_HOST
-    )
+    query = [(k, v) for k, v in parse_qsl(query_str) if k in keep]
     if host.startswith("db.") and host.endswith(".supabase.co"):
         ref = host.removeprefix("db.").removesuffix(".supabase.co")
-        creds, _, _ = netloc.rpartition("@")
+        pooler = (
+            env.get("POSTGRES_POOLER_HOST", "").split("://")[-1].split("/")[0].split(":")[0]
+            or env.get("DETECTOR_DB_POOLER_HOST", "")
+            or DEFAULT_POOLER_HOST
+        )
         user, sep, password = creds.partition(":")
         if user == "postgres":
             user = f"postgres.{ref}"
-        netloc = f"{user}{sep}{password}@{pooler}:6543"
+        creds, host, port = f"{user}{sep}{password}", pooler, "6543"
     if not any(k == "sslmode" for k, _ in query):
         query.append(("sslmode", "require"))
-    return urlunsplit(parts._replace(netloc=netloc, query=urlencode(query)))
+    # Percent-encode user and password so libpq parses the URL whatever they contain.
+    user, sep, password = creds.partition(":")
+    creds = quote(unquote(user), safe="") + sep + quote(unquote(password), safe="")
+    hostport = f"{host}:{port}" if port else host
+    at = f"{creds}@" if creds else ""
+    return f"{scheme}://{at}{hostport}{path}?{urlencode(query)}"
 
 
 def get_repo() -> Repository:
