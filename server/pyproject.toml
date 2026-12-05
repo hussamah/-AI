@@ -12,6 +12,11 @@ dependencies = [
   "python-docx==1.2.0",
   "charset-normalizer==3.5.3",
   "python-multipart>=0.0.20",
+  "pyjwt[crypto]>=2.10",
+  "psycopg[binary,pool]>=3.2",
+  "fpdf2>=2.8.4",
+  "uharfbuzz>=0.45",
+  "sentry-sdk>=3.0,<4",
 ]
 
 [project.optional-dependencies]
@@ -39,8 +44,11 @@ select = ["E", "F", "I", "B", "UP", "S"]
 # Long lines are left to the formatter; bilingual strings cannot always wrap.
 ignore = ["E501"]
 
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.File", "fastapi.params.Depends"]
+
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S101"]
+"tests/*" = ["S101", "S105", "S106"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

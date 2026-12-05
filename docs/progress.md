@@ -13,10 +13,10 @@ Environment notes:
 
 ## Status
 - [x] Phase 0: foundation
-- [ ] Phase 1: core engine + eval harness
-- [ ] Phase 2: API + data lifecycle
+- [~] Phase 1: core engine + eval harness (Eval workflow trains models; then write report)
+- [~] Phase 2: API + data lifecycle (code + tests done; Postgres repo tested in CI)
 - [ ] Phase 3: Flutter app
 - [ ] Phase 4: auth, entitlements, purchases
 - [ ] Phase 5: policy + terms drafts
-- [ ] Phase 6: Sentry scrubbing + release checklist
+- [~] Phase 6: server Sentry + scrubbing tests done; app Sentry + release checklist pending
 - [ ] Build artifacts: APK, Windows, macOS, iOS (unsigned) via GitHub Actions

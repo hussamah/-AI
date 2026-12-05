@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     # Supabase (server-side only).
     supabase_url: str = ""
     supabase_service_role_key: SecretStr = SecretStr("")
+    supabase_jwt_secret: SecretStr = SecretStr("")
+    # Direct Postgres connection (server only). Empty = in-memory store (dev/tests).
+    database_url: SecretStr = SecretStr("")
 
     # Error tracking. Personal content is scrubbed before sending (Phase 6).
     sentry_dsn: SecretStr = SecretStr("")
@@ -35,6 +38,8 @@ class Settings(BaseSettings):
     # Input limits (initial).
     max_file_bytes: int = 25 * 1024 * 1024
     max_words: int = 25_000
+    # Inputs above this word count run as background jobs (initial value).
+    sync_max_words: int = 5_000
 
     # Data lifecycle. Raw text is deleted after this many days, no exceptions.
     raw_text_retention_days: int = Field(default=15, ge=1, le=15)

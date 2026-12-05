@@ -57,6 +57,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash supabase/tests/run.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "server[dev]"
+      - name: Repository tests against Postgres (retention, deletion log, training export)
+        working-directory: server
+        env:
+          DETECTOR_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/detector_test
+        run: pytest -q tests/test_pg_repo.py
 
   app:
     name: Flutter app (analyze + tests)
