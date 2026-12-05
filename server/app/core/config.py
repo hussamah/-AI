@@ -18,7 +18,8 @@ class Settings(BaseSettings):
     env: str = "development"
 
     # Supabase (server-side only).
-    supabase_url: str = ""
+    # Falls back to SUPABASE_URL, which the Supabase integration for Vercel sets.
+    supabase_url: str = os.environ.get("SUPABASE_URL", "")
     supabase_service_role_key: SecretStr = SecretStr("")
     supabase_jwt_secret: SecretStr = SecretStr("")
     # Direct Postgres connection (server only). Empty = in-memory store (dev/tests).

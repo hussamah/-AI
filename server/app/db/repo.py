@@ -10,6 +10,7 @@ Raw text is stored only in `submission_texts`; every deletion is logged without 
 from __future__ import annotations
 
 import json
+import os
 import threading
 import uuid
 from dataclasses import dataclass, field
@@ -533,13 +534,32 @@ def _sub(row: dict) -> Submission:
 _repo: Repository | None = None
 
 
+def integration_dsn(environ: dict[str, str] | None = None) -> str:
+    """Connection string set by the Supabase integration for Vercel, if present.
+
+    The integration names it POSTGRES_URL (Supavisor transaction mode) and appends
+    parameters libpq does not know (such as ``supa=``), which psycopg would reject.
+    Only standard libpq parameters are kept. The value is never logged.
+    """
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+    env = os.environ if environ is None else environ
+    raw = env.get("POSTGRES_URL", "")
+    if not raw:
+        return ""
+    parts = urlsplit(raw)
+    keep = {"sslmode", "connect_timeout", "application_name", "options", "target_session_attrs"}
+    query = urlencode([(k, v) for k, v in parse_qsl(parts.query) if k in keep])
+    return urlunsplit(parts._replace(query=query))
+
+
 def get_repo() -> Repository:
     global _repo
     if _repo is None:
         from app.core.config import get_settings
 
         settings = get_settings()
-        dsn = settings.database_url.get_secret_value()
+        dsn = settings.database_url.get_secret_value() or integration_dsn()
         _repo = PostgresRepository(dsn, settings.db_pool_max) if dsn else MemoryRepository()
     return _repo
 
