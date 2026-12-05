@@ -11,6 +11,10 @@ String errorText(BuildContext context, Object error) {
       'too_many_words' => l10n.wordLimitWarning(25000),
       'file_too_large' => l10n.fileTooLarge,
       'no_trials_left' => l10n.trialsUsedUp,
+      'invalid_email' => l10n.errInvalidEmail,
+      'weak_password' => l10n.errWeakPassword,
+      'demo_no_server' => l10n.errDemoNoServer,
+      'demo_no_engine' => l10n.errDemoNoEngine,
       _ => error.message ?? l10n.errorGeneric,
     };
   }

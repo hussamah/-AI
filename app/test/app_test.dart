@@ -10,8 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<AppState> signedInState() async {
-  final backend = DemoBackend();
-  await backend.signInWithEmail('a@b.c', 'x');
+  final backend = DemoBackend(sampleResults: true);
+  await backend.signInWithEmail('a@b.c', 'password1');
   return AppState(backend);
 }
 
@@ -115,5 +115,43 @@ void main() {
     final backend = DemoBackend();
     expect((await backend.startTrial()).trialNumber, 1);
     expect(() => backend.startTrial(), throwsA(isA<ApiException>()));
+  });
+
+  test('Demo build refuses fake sign-in and never shows a score', () async {
+    final backend = DemoBackend();
+    expect(
+      () => backend.signInWithEmail('not-an-email', 'password1'),
+      throwsA(isA<ApiException>()),
+    );
+    expect(
+      () => backend.signInWithEmail('a@b.c', 'short'),
+      throwsA(isA<ApiException>()),
+    );
+    expect(() => backend.signInWithGoogle(), throwsA(isA<ApiException>()));
+    expect(() => backend.signInWithApple(), throwsA(isA<ApiException>()));
+    await backend.signInWithEmail('a@b.c', 'password1');
+    await backend.startTrial();
+    expect(
+      () => backend.scanText('Some text to scan.'),
+      throwsA(
+        isA<ApiException>().having((e) => e.code, 'code', 'demo_no_engine'),
+      ),
+    );
+  });
+
+  testWidgets('Text field keeps its height while the keyboard is open', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 340);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      DetectorApp(locale: const Locale('ar'), state: await signedInState()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TabBar), findsNothing);
+    final box = tester.getSize(find.byKey(const Key('scan-text')));
+    expect(box.height, greaterThan(200));
   });
 }

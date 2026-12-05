@@ -6,7 +6,7 @@
   "navHistory": "History",
   "navSubscription": "Subscription",
   "navSettings": "Settings",
-  "demoBanner": "Demo mode: results are samples, not a real analysis.",
+  "demoBanner": "Demo build with no server: no real sign-in and no text analysis.",
   "signInTitle": "Sign in to continue",
   "signInSubtitle": "An account is required for any scan.",
   "email": "Email",
@@ -89,5 +89,9 @@
   "errorGeneric": "Something went wrong. Please try again.",
   "errorNetwork": "Could not reach the server.",
   "retry": "Retry",
-  "comingSoon": "Under construction"
+  "comingSoon": "Under construction",
+  "errInvalidEmail": "Enter a valid email address.",
+  "errWeakPassword": "The password must be at least 8 characters.",
+  "errDemoNoServer": "This build is not connected to a server, so Google and Apple sign-in are unavailable.",
+  "errDemoNoEngine": "This build is not connected to the analysis server, so it cannot scan text. Install the server-connected build to get a real result."
 }

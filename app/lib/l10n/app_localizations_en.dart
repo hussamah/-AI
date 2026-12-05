@@ -30,7 +30,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoBanner =>
-      'Demo mode: results are samples, not a real analysis.';
+      'Demo build with no server: no real sign-in and no text analysis.';
 
   @override
   String get signInTitle => 'Sign in to continue';
@@ -303,4 +303,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comingSoon => 'Under construction';
+
+  @override
+  String get errInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get errWeakPassword => 'The password must be at least 8 characters.';
+
+  @override
+  String get errDemoNoServer =>
+      'This build is not connected to a server, so Google and Apple sign-in are unavailable.';
+
+  @override
+  String get errDemoNoEngine =>
+      'This build is not connected to the analysis server, so it cannot scan text. Install the server-connected build to get a real result.';
 }

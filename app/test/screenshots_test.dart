@@ -68,8 +68,8 @@ void main() {
           tester.view.devicePixelRatio = 1;
           tester.view.physicalSize = size;
           addTearDown(tester.view.reset);
-          final backend = DemoBackend();
-          await backend.signInWithEmail('a@b.c', 'x');
+          final backend = DemoBackend(sampleResults: true);
+          await backend.signInWithEmail('a@b.c', 'password1');
           final state = AppState(backend);
           await state.setThemeMode(mode);
           await tester.pumpWidget(

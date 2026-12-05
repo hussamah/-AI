@@ -29,7 +29,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navSettings => 'الإعدادات';
 
   @override
-  String get demoBanner => 'وضع تجريبي: النتائج أمثلة وليست تحليلاً حقيقياً.';
+  String get demoBanner =>
+      'نسخة تجريبية غير مربوطة بالخادم: لا يوجد تسجيل دخول حقيقي ولا تحليل للنص.';
 
   @override
   String get signInTitle => 'سجّل الدخول للمتابعة';
@@ -302,4 +303,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get comingSoon => 'قيد الإنشاء';
+
+  @override
+  String get errInvalidEmail => 'أدخل بريداً إلكترونياً صحيحاً.';
+
+  @override
+  String get errWeakPassword => 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.';
+
+  @override
+  String get errDemoNoServer =>
+      'هذه النسخة غير مربوطة بخادم، لذلك الدخول عبر Google وApple غير متاح.';
+
+  @override
+  String get errDemoNoEngine =>
+      'هذه النسخة غير مربوطة بخادم التحليل، لذلك لا يمكن فحص النص. ثبّت النسخة المربوطة بالخادم لتحصل على نتيجة حقيقية.';
 }

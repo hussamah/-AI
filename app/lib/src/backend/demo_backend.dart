@@ -5,9 +5,14 @@ import '../models.dart';
 import '../word_count.dart';
 import 'backend.dart';
 
-/// Offline demo with sample results, used when no backend is configured.
-/// It does not analyze text: the app never runs detection on the device.
+/// Offline demo used when no backend is configured. It never analyzes text: the app
+/// never runs detection on the device. Scans are refused unless [sampleResults] is set
+/// (tests and screenshots only), so a demo build cannot show a score that looks real.
 class DemoBackend implements Backend {
+  DemoBackend({this.sampleResults = false});
+
+  /// Return fixed sample results instead of refusing scans. For tests only.
+  final bool sampleResults;
   final _auth = StreamController<bool>.broadcast();
   bool _signedIn = false;
   bool _optOut = false;
@@ -28,19 +33,36 @@ class DemoBackend implements Backend {
     _auth.add(v);
   }
 
+  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  void _checkCredentials(String email, String password) {
+    if (!_emailPattern.hasMatch(email)) {
+      throw ApiException(400, 'invalid_email');
+    }
+    if (password.length < 8) {
+      throw ApiException(400, 'weak_password');
+    }
+  }
+
   @override
-  Future<void> signInWithEmail(String email, String password) async =>
-      _setSignedIn(true);
+  Future<void> signInWithEmail(String email, String password) async {
+    _checkCredentials(email, password);
+    _setSignedIn(true);
+  }
+
   @override
   Future<bool> signUpWithEmail(String email, String password) async {
+    _checkCredentials(email, password);
     _setSignedIn(true);
     return false;
   }
 
   @override
-  Future<void> signInWithGoogle() async => _setSignedIn(true);
+  Future<void> signInWithGoogle() async =>
+      throw ApiException(503, 'demo_no_server');
   @override
-  Future<void> signInWithApple() async => _setSignedIn(true);
+  Future<void> signInWithApple() async =>
+      throw ApiException(503, 'demo_no_server');
   @override
   Future<void> signOut() async => _setSignedIn(false);
 
@@ -49,6 +71,7 @@ class DemoBackend implements Backend {
 
   @override
   Future<ScanResult> scanText(String text) async {
+    if (!sampleResults) throw ApiException(503, 'demo_no_engine');
     if (!_canScan) throw ApiException(402, 'no_entitlement');
     await Future<void>.delayed(const Duration(milliseconds: 600));
     final paras = splitParagraphs(text);

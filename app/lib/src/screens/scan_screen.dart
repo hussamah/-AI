@@ -88,6 +88,9 @@ class _ScanScreenState extends State<ScanScreen>
     final over = _words > AppConfig.maxWords;
     final near = !over && _words > AppConfig.maxWords * 0.9;
     final ent = context.watch<AppState>().entitlement;
+    // While the keyboard is open, hide the tabs and the banner so the text field
+    // keeps enough height to show the line being edited.
+    final keyboardOpen = View.of(context).viewInsets.bottom > 0;
     final canSubmit =
         !_busy &&
         (_tabs.index == 0 ? (_words > 0 && !over) : _fileBytes != null);
@@ -96,15 +99,16 @@ class _ScanScreenState extends State<ScanScreen>
       maxWidth: 900,
       child: Column(
         children: [
-          TabBar(
-            controller: _tabs,
-            onTap: (_) => setState(() {}),
-            tabs: [
-              Tab(icon: const Icon(Icons.content_paste), text: l10n.tabPaste),
-              Tab(icon: const Icon(Icons.upload_file), text: l10n.tabUpload),
-            ],
-          ),
-          if (ent != null && !ent.canScan)
+          if (!keyboardOpen)
+            TabBar(
+              controller: _tabs,
+              onTap: (_) => setState(() {}),
+              tabs: [
+                Tab(icon: const Icon(Icons.content_paste), text: l10n.tabPaste),
+                Tab(icon: const Icon(Icons.upload_file), text: l10n.tabUpload),
+              ],
+            ),
+          if (ent != null && !ent.canScan && !keyboardOpen)
             MaterialBanner(
               content: Text(l10n.needEntitlement),
               leading: const Icon(Icons.info_outline),
@@ -115,7 +119,7 @@ class _ScanScreenState extends State<ScanScreen>
               controller: _tabs,
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(keyboardOpen ? 8 : 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -126,6 +130,7 @@ class _ScanScreenState extends State<ScanScreen>
                           maxLines: null,
                           expands: true,
                           textAlignVertical: TextAlignVertical.top,
+                          scrollPadding: const EdgeInsets.all(48),
                           keyboardType: TextInputType.multiline,
                           decoration: InputDecoration(
                             hintText: l10n.pasteHint,
@@ -191,7 +196,7 @@ class _ScanScreenState extends State<ScanScreen>
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: EdgeInsets.fromLTRB(16, 0, 16, keyboardOpen ? 8 : 16),
             child: SizedBox(
               width: double.infinity,
               child: FilledButton.icon(

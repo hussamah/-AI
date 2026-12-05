@@ -35,6 +35,7 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final backend = context.read<AppState>().backend;
+    final demo = backend.isDemo;
     final theme = Theme.of(context);
     // Apple sign-in is offered everywhere; on iOS it is required when Google is offered.
     final showApple =
@@ -67,6 +68,24 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(l10n.tagline, textAlign: TextAlign.center),
+                    if (demo) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        key: const Key('demo-notice'),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.tertiaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          l10n.demoBanner,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: theme.colorScheme.onTertiaryContainer,
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     Text(l10n.signInTitle, style: theme.textTheme.titleLarge),
                     Text(l10n.signInSubtitle, style: theme.textTheme.bodySmall),

@@ -134,7 +134,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoBanner.
   ///
   /// In ar, this message translates to:
-  /// **'وضع تجريبي: النتائج أمثلة وليست تحليلاً حقيقياً.'**
+  /// **'نسخة تجريبية غير مربوطة بالخادم: لا يوجد تسجيل دخول حقيقي ولا تحليل للنص.'**
   String get demoBanner;
 
   /// No description provided for @signInTitle.
@@ -634,6 +634,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قيد الإنشاء'**
   String get comingSoon;
+
+  /// No description provided for @errInvalidEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بريداً إلكترونياً صحيحاً.'**
+  String get errInvalidEmail;
+
+  /// No description provided for @errWeakPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور يجب أن تكون 8 أحرف على الأقل.'**
+  String get errWeakPassword;
+
+  /// No description provided for @errDemoNoServer.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه النسخة غير مربوطة بخادم، لذلك الدخول عبر Google وApple غير متاح.'**
+  String get errDemoNoServer;
+
+  /// No description provided for @errDemoNoEngine.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه النسخة غير مربوطة بخادم التحليل، لذلك لا يمكن فحص النص. ثبّت النسخة المربوطة بالخادم لتحصل على نتيجة حقيقية.'**
+  String get errDemoNoEngine;
 }
 
 class _AppLocalizationsDelegate

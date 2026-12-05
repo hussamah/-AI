@@ -26,6 +26,8 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final demo = context.read<AppState>().backend.isDemo;
+    // Free the screen for the text being edited while the keyboard is open.
+    final keyboardOpen = View.of(context).viewInsets.bottom > 0;
     final destinations = [
       (Icons.document_scanner_outlined, l10n.navScan),
       (Icons.history, l10n.navHistory),
@@ -40,7 +42,7 @@ class _HomeShellState extends State<HomeShell> {
     ];
     final body = Column(
       children: [
-        if (demo)
+        if (demo && !keyboardOpen)
           Container(
             width: double.infinity,
             color: Theme.of(context).colorScheme.tertiaryContainer,
