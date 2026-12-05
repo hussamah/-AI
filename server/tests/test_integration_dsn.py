@@ -30,3 +30,10 @@ def test_ready_reports_memory_store(client):
     r = client.get("/ready")
     assert r.status_code == 200
     assert r.json() == {"status": "ok", "database": "memory"}
+
+
+def test_integration_dsn_uses_default_pooler():
+    env = {"POSTGRES_URL": "postgresql://postgres:pw@db.abc.supabase.co:5432/postgres"}
+    out = integration_dsn(env)
+    assert "@aws-0-eu-central-1.pooler.supabase.com:6543/" in out
+    assert out.startswith("postgresql://postgres.abc:pw@")

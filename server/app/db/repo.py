@@ -534,6 +534,10 @@ def _sub(row: dict) -> Submission:
 _repo: Repository | None = None
 
 
+# Supavisor pooler of the project's region (eu-central-1); public, not a secret.
+DEFAULT_POOLER_HOST = "aws-0-eu-central-1.pooler.supabase.com"
+
+
 def integration_dsn(environ: dict[str, str] | None = None) -> str:
     """Connection string set by the Supabase integration for Vercel, if present.
 
@@ -554,8 +558,12 @@ def integration_dsn(environ: dict[str, str] | None = None) -> str:
     query = [(k, v) for k, v in parse_qsl(parts.query) if k in keep]
     netloc = parts.netloc
     host = parts.hostname or ""
-    pooler = env.get("POSTGRES_POOLER_HOST", "").split("://")[-1].split("/")[0].split(":")[0]
-    if host.startswith("db.") and host.endswith(".supabase.co") and pooler:
+    pooler = (
+        env.get("POSTGRES_POOLER_HOST", "").split("://")[-1].split("/")[0].split(":")[0]
+        or env.get("DETECTOR_DB_POOLER_HOST", "")
+        or DEFAULT_POOLER_HOST
+    )
+    if host.startswith("db.") and host.endswith(".supabase.co"):
         ref = host.removeprefix("db.").removesuffix(".supabase.co")
         creds, _, _ = netloc.rpartition("@")
         user, sep, password = creds.partition(":")
