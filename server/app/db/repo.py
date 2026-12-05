@@ -560,12 +560,18 @@ def integration_dsn(environ: dict[str, str] | None = None) -> str:
     ``postgres.<ref>``). Parameters libpq does not know (such as ``supa=``) are dropped.
     The value is never logged.
     """
+
+    env = os.environ if environ is None else environ
+    return normalize_dsn(env.get("POSTGRES_URL", ""), env)
+
+
+def normalize_dsn(raw: str, environ: dict[str, str] | None = None) -> str:
+    """Make a Supabase connection string usable from an IPv4-only host (see above)."""
     from urllib.parse import parse_qsl, quote, unquote, urlencode
 
     env = os.environ if environ is None else environ
-    raw = env.get("POSTGRES_URL", "")
-    if not raw:
-        return ""
+    if not raw or "://" not in raw:
+        return raw
     scheme, creds, host, port, rest = _split_dsn(raw)
     path, _, query_str = rest.partition("?")
     keep = {"sslmode", "connect_timeout", "application_name", "options", "target_session_attrs"}
@@ -597,7 +603,7 @@ def get_repo() -> Repository:
         from app.core.config import get_settings
 
         settings = get_settings()
-        dsn = settings.database_url.get_secret_value() or integration_dsn()
+        dsn = normalize_dsn(settings.database_url.get_secret_value()) or integration_dsn()
         _repo = PostgresRepository(dsn, settings.db_pool_max) if dsn else MemoryRepository()
     return _repo
 

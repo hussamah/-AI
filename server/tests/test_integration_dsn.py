@@ -46,3 +46,14 @@ def test_integration_dsn_password_with_brackets():
         "postgres://postgres.abc:a%5Bb%5Dc%40d@aws-0-eu-central-1.pooler.supabase.com:6543/postgres"
         "?sslmode=require"
     )
+
+
+def test_normalize_dsn_moves_pasted_direct_url():
+    from app.db.repo import normalize_dsn
+
+    out = normalize_dsn("postgresql://postgres:pw@db.abc.supabase.co:5432/postgres", {})
+    assert out.startswith(
+        "postgresql://postgres.abc:pw@aws-0-eu-central-1.pooler.supabase.com:6543/"
+    )
+    pooled = "postgresql://postgres.abc:pw@aws-0-eu-central-1.pooler.supabase.com:5432/postgres"
+    assert normalize_dsn(pooled, {}) == pooled + "?sslmode=require"
