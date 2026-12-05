@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#16697A"/>
-      <stop offset="1" stop-color="#0A3540"/>
+      <stop offset="0" stop-color="#145D6E"/>
+      <stop offset="1" stop-color="#0F4C5C"/>
     </linearGradient>
     <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFFFFF"/>
@@ -14,7 +14,7 @@
   </defs>
   <g id="background"><rect width="1024" height="1024" fill="url(#bg)"/>
     <circle cx="820" cy="180" r="260" fill="#FFFFFF" opacity="0.05"/>
-    <circle cx="150" cy="900" r="300" fill="#000000" opacity="0.08"/></g>
+    <circle cx="150" cy="900" r="300" fill="#000000" opacity="0.05"/></g>
   <g id="foreground"><g transform="translate(1024 0) scale(-1 1)">
     <g filter="url(#shadow)">
       <path d="M300 220 h330 l110 110 v440 a40 40 0 0 1 -40 40 h-400 a40 40 0 0 1 -40 -40 v-510 a40 40 0 0 1 40 -40 z" fill="url(#paper)"/>
