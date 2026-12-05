@@ -1,0 +1,10 @@
+{
+  "@@locale": "en",
+  "appTitle": "Detector",
+  "tagline": "Estimates the probability that a text was AI-generated. The result is a probability with an explanation, not a definitive verdict.",
+  "navScan": "Scan",
+  "navHistory": "History",
+  "navSubscription": "Subscription",
+  "navSettings": "Settings",
+  "comingSoon": "Under construction: Phase 3"
+}
