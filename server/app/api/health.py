@@ -27,6 +27,7 @@ def ready() -> JSONResponse:
                 "database": "unreachable",
                 "error": type(exc).__name__,
                 "cause": _connect_error(),
+                "target": _target(),
             },
             status_code=503,
         )
@@ -63,3 +64,16 @@ def _connect_error() -> str:
             if h in text
         ]
         return " ".join(filter(None, [kind, state, ",".join(hints)]))
+
+
+def _target() -> str:
+    """Host and port the server connects to (no user name or password)."""
+    from urllib.parse import urlsplit
+
+    from app.core.config import get_settings
+    from app.db.repo import integration_dsn
+
+    explicit = get_settings().database_url.get_secret_value()
+    parts = urlsplit(explicit or integration_dsn())
+    source = "DETECTOR_DATABASE_URL" if explicit else "POSTGRES_URL"
+    return f"{source} {parts.hostname}:{parts.port}"
