@@ -18,6 +18,8 @@ services:
         sync: false
       - key: DETECTOR_DATABASE_URL
         sync: false
+      - key: DETECTOR_SUPABASE_JWT_SECRET  # only for projects still on the legacy HS256 secret
+        sync: false
       - key: DETECTOR_SENTRY_DSN
         sync: false
       - key: DETECTOR_STORE_SANDBOX

@@ -1,0 +1,12 @@
+name: Check Supabase JWKS
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/check-jwks.yml"]
+permissions:
+  contents: read
+jobs:
+  jwks:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -s https://jmfcmiteecoczrwthkui.supabase.co/auth/v1/.well-known/jwks.json | python3 -c "import json,sys;d=json.load(sys.stdin);print([(k.get('kty'),k.get('alg'),k.get('use')) for k in d.get('keys',[])])"
