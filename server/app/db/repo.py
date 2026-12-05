@@ -537,9 +537,11 @@ _repo: Repository | None = None
 def integration_dsn(environ: dict[str, str] | None = None) -> str:
     """Connection string set by the Supabase integration for Vercel, if present.
 
-    The integration names it POSTGRES_URL (Supavisor transaction mode) and appends
-    parameters libpq does not know (such as ``supa=``), which psycopg would reject.
-    Only standard libpq parameters are kept. The value is never logged.
+    The integration's POSTGRES_URL can point at the direct database host
+    (``db.<ref>.supabase.co``), which only has an IPv6 address; Vercel functions have no
+    IPv6, so the connection is moved to the Supavisor pooler (POSTGRES_POOLER_HOST,
+    transaction mode, user ``postgres.<ref>``). Parameters libpq does not know (such as
+    ``supa=``) are dropped. The value is never logged.
     """
     from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -549,8 +551,20 @@ def integration_dsn(environ: dict[str, str] | None = None) -> str:
         return ""
     parts = urlsplit(raw)
     keep = {"sslmode", "connect_timeout", "application_name", "options", "target_session_attrs"}
-    query = urlencode([(k, v) for k, v in parse_qsl(parts.query) if k in keep])
-    return urlunsplit(parts._replace(query=query))
+    query = [(k, v) for k, v in parse_qsl(parts.query) if k in keep]
+    netloc = parts.netloc
+    host = parts.hostname or ""
+    pooler = env.get("POSTGRES_POOLER_HOST", "").split("://")[-1].split("/")[0].split(":")[0]
+    if host.startswith("db.") and host.endswith(".supabase.co") and pooler:
+        ref = host.removeprefix("db.").removesuffix(".supabase.co")
+        creds, _, _ = netloc.rpartition("@")
+        user, sep, password = creds.partition(":")
+        if user == "postgres":
+            user = f"postgres.{ref}"
+        netloc = f"{user}{sep}{password}@{pooler}:6543"
+    if not any(k == "sslmode" for k, _ in query):
+        query.append(("sslmode", "require"))
+    return urlunsplit(parts._replace(netloc=netloc, query=urlencode(query)))
 
 
 def get_repo() -> Repository:

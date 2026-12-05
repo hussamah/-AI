@@ -10,6 +10,18 @@ def test_integration_dsn_drops_unknown_params():
     )
 
 
+def test_integration_dsn_moves_direct_host_to_pooler():
+    env = {
+        "POSTGRES_URL": "postgres://postgres:p%40ss@db.abc.supabase.co:5432/postgres?supa=x",
+        "POSTGRES_POOLER_HOST": "aws-0-eu-central-1.pooler.supabase.com",
+    }
+    out = integration_dsn(env)
+    assert out == (
+        "postgres://postgres.abc:p%40ss@aws-0-eu-central-1.pooler.supabase.com:6543/postgres"
+        "?sslmode=require"
+    )
+
+
 def test_integration_dsn_empty_without_env():
     assert integration_dsn({}) == ""
 
