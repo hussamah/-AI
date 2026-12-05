@@ -13,10 +13,12 @@ Environment notes:
 
 ## Status
 - [x] Phase 0: foundation
-- [~] Phase 1: core engine + eval harness (Eval workflow trains models; then write report)
+- [x] Phase 1: core engine + eval harness (models trained, report in eval/reports/phase1.md)
 - [~] Phase 2: API + data lifecycle (code + tests done; Postgres repo tested in CI)
 - [~] Phase 3: Flutter app (all screens, tests, screenshots in docs/screenshots; native builds via build.yml)
 - [~] Phase 4: server entitlements + store verification done; app purchase flow (Android/iOS/macOS); Windows store pending
 - [x] Phase 5: policy + terms drafts (legal/, promise_map.md)
 - [~] Phase 6: server Sentry + scrubbing tests done; app Sentry + release checklist pending
-- [ ] Build artifacts: APK, Windows, macOS, iOS (unsigned) via GitHub Actions
+- [x] Build artifacts: APK, Windows, macOS, iOS (unsigned) on the `preview` release
+
+Remaining (needs owner): live Supabase project (separate thread), store signing and credentials, human Iraqi-dialect data, legal review.

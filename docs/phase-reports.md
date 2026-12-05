@@ -8,10 +8,24 @@ below follows the reporting format in the project instructions.
    invisible characters + watermark/C2PA signals, classifier, fusion, explanations) and
    `eval/` (data fetch, open-weight generation, training, evaluation). The `Eval` workflow
    runs on GitHub runners and commits trained models and `eval/reports/phase1.md`.
-2. **Results:** see `eval/reports/phase1.md` (per language and dialect, inconclusive share,
-   latency).
-3. **Parameters:** see the Phase 1 report for measured weights and band shares; the
-   server keeps the initial values until the owner accepts a change.
+2. **Results** (test split, fused score with initial weights; full detail in
+   `eval/reports/phase1.md`):
+
+   | Group | AUROC | Precision | Recall | FPR | Inconclusive |
+   |---|---|---|---|---|---|
+   | All | 0.996 | 99.2% | 97.6% | 0.6% | 4.6% |
+   | Arabic MSA | | | 98.5% | 0.0% | 6.2% |
+   | English | | | 96.2% | 1.2% | 2.9% |
+   | Iraqi dialect | | | (6 AI samples only) | not measurable | |
+
+   Per engine AUROC: classifier 0.993, statistics 0.962, structure 0.658 (weak).
+   Candidate `roberta-base-openai-detector` (MIT): English 0.957, Arabic 0.726, not adopted;
+   a char n-gram classifier trained on open-weight data is used instead.
+   Latency: 320 words 0.013 s, 25,000 words 0.57 s (target under 15 s met).
+3. **Parameters:** best validation weights 40/20/40 gave AUROC 0.9972 vs 0.9965 for 60/30/10
+   but doubled the inconclusive share (9.2% vs 5.1%), so the initial weights are kept.
+   Band 40 to 60 holds 4.6% of cases (45 to 55: 1.6%, 35 to 65: 8.5%); kept. File and word
+   limits and trial length unchanged (no evidence to change them yet).
 4. **Risks:** the classifier is trained on one generator family (Qwen2.5, Apache-2.0) and
    on Wikipedia as human text; accuracy on other generators and other human genres is not
    yet measured. No human Iraqi-dialect text was available, so the false-positive rate on
